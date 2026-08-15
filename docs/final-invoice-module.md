@@ -187,6 +187,56 @@ rendering. That upgrade needs an Azure app registration in the Demuzi tenant and
 admin consent for mail-send permission, which is an IT dependency rather than a
 coding one.
 
+## As built
+
+The mapping runs in four phases. Direct name matching first — if all nine required
+fields are found by trimmed comparison against the canonical names, no model is
+called at all. Claude second, when that match is incomplete. Gemini third, if the
+Anthropic key is absent or the Claude call fails. Direct matching alone last, with
+a visible banner. Every step down is shown to the user; none is silent.
+
+The Claude call uses a forced tool call with `strict: true`, `additionalProperties:
+false` throughout the schema tree, and a complete `required` list — the conditions
+Anthropic requires for strict enforcement, which guarantees the returned mapping
+matches the schema exactly. The pre-existing server-side validation (field-name
+allowlist, column-index bounds check, confidence enum) is kept underneath it as a
+second layer.
+
+Only header names and a small number of sample cell values are sent to any model;
+financial figures never leave the app. The model returns column positions and
+confidence levels only.
+
+Reconciliation sums the cost column and compares against the sheet's own totals
+row. A discrepancy over two cents raises a blocking review screen — showing the
+full mapping table with per-field confidence badges — that must be acknowledged
+before any invoice is reachable. The mapping table is also always visible in the
+list view, and the editor labels each auto-filled field with the column it came
+from, low-confidence ones marked in orange.
+
+The PDF is captured at scale 3 for print crispness. Amiri is loaded for the Arabic
+heading, with `document.fonts.ready` awaited before the snapshot — without that
+wait the capture races the font load and the PDF silently gets the fallback face
+while the screen shows Amiri.
+
+## Known gaps
+
+**The Claude path has never executed.** No `ANTHROPIC_API_KEY` has been set, so it
+cannot have run once. Its request shape, tool schema, and response handling are
+verified by reading the code only.
+
+**No invoice has been generated end to end and inspected.** Structure is verified;
+the rendered document is not.
+
+**Amiri loads from Google Fonts.** If that host is slow, blocked, or unreachable
+from an office network, the Arabic heading falls back — and Arabic fallback
+rendering produces disconnected letters in the wrong order on a client-facing
+document. Bundling the font locally would remove the dependency; Amiri's licence
+permits redistribution.
+
+To exercise the mapping chain deliberately: copy the sample sheet, rename `Cost` to
+`Amount` and `Vessel Name` to `Ship`, and upload it. The known layout takes the
+direct-match path and never calls a model, so normal use will not test this.
+
 ## Related fix
 
 The Variables Report's Outlook email body states "The full report is attached as
