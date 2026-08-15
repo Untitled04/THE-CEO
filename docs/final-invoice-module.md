@@ -92,6 +92,40 @@ USD figure.
 
 Borders are medium steel blue on white, with bold navy labels.
 
+## Visual design
+
+The refinement pass is **strictly presentational**. Nothing may be renamed,
+reordered, merged, removed or added: every label, both `DATE` rows, the
+`Approval by` caption, all eight item rows with the first six numbered, and the
+Arabic and English headings stay exactly as specified above. If a change would
+alter what the form *says*, it is out of scope.
+
+Within that constraint:
+
+**Typography.** A serif face for headings and labels to keep the formal register,
+paired with tabular lining figures in the COST column so decimal points align
+down the column. Arabic set in a proper Naskh face (Amiri or Noto Naskh Arabic)
+rather than a fallback — this is a legibility issue as much as an aesthetic one.
+
+**Border hierarchy.** The current form applies one heavy weight uniformly, which
+reads as cluttered. A heavier outer frame with lighter interior hairlines gives
+the same structure with far less visual noise.
+
+**Alignment.** The two side-by-side blocks share a baseline grid so their rows
+line up exactly across the gutter, and label columns share a consistent width
+between blocks. Cell padding is increased — the paper form is cramped.
+
+**Colour.** A restrained navy and steel-blue palette on white, with a very light
+tint on alternating item rows for readability and on the GRAND TOTAL row for
+emphasis. The chevron bands are kept but redrawn cleanly and aligned to the page
+margins.
+
+**Numerals.** Right-aligned, two decimals, thousands separators, with the currency
+shown once against the grand total rather than repeated per line.
+
+The result must fit one A4 page and render identically on screen and in the
+downloaded PDF.
+
 ## Output and sending
 
 A genuine PDF file is generated with a PDF library and downloaded — deliberately
