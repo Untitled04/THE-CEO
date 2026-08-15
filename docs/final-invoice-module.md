@@ -31,11 +31,31 @@ header text, so header names must be trimmed before matching; and the trailing
 
 ## Decisions
 
-**No AI in this module.** The spreadsheet is already structured, so columns are
-read directly by name. Routing it through Gemini would add cost, latency, a
-dependency on a quota that already fails silently, and a chance of misreading a
-figure on a client-facing financial document. Extraction is deterministic; the
-regex fallback parser that other modules need is not required here.
+**AI reads and interprets the sheet; the app transcribes it.** The two roles are
+split deliberately, because they have different failure modes.
+
+Gemini receives the workbook and decides *structure*: where the header row sits,
+where data begins and ends, which column serves each invoice field, what each row
+represents, and whether anything looks anomalous. This is genuine interpretation
+and it is what lets the module accept sheets from other offices, with renamed or
+reordered columns, rather than only the exact layout of the sample.
+
+The app then reads the values from the cells the AI identified, copying them
+verbatim. No figure reaches an invoice via the model's transcription of it. The
+AI chooses which cell; the cell supplies its own contents. A model that
+paraphrases 3,872 as 3,827 is a plausible failure on a client-facing financial
+document, and this split removes it by construction while keeping the flexible
+reading the module needs.
+
+Direct name matching is tried first, so the known layout costs nothing and works
+offline; the model is consulted when a sheet does not match. If Gemini is
+unavailable — its quota already fails silently elsewhere in this app — the module
+falls back to name matching and says so, rather than proceeding quietly.
+
+**Extraction is verified, not asserted.** Totals are recomputed from the cells and
+reconciled against the sheet's own `SUBTOTAL` row, with any mismatch surfaced
+before an invoice can be generated. Any field the AI mapped with low confidence
+is flagged in the form for staff to confirm rather than silently accepted.
 
 **One invoice per row.** Fourteen rows produce fourteen invoices, each with a
 single line item. This also means the invoice number comes from the sheet rather
